@@ -1,6 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
 
-// BASE_URL is set in CI to the Azure Static Web Apps preview or production URL.
+// BASE_URL is set in CI to the Cloudflare Pages preview or production URL.
 // Locally, tests run against `astro preview` of the built site.
 const remote = Boolean(process.env.BASE_URL);
 const baseURL = process.env.BASE_URL ?? 'http://localhost:4321';

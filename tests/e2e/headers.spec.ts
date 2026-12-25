@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test';
 
-// Security headers come from staticwebapp.config.json, which only Azure Static Web Apps applies,
+// Security headers come from public/_headers, which only Cloudflare Pages applies,
 // so this runs against a deployed URL (BASE_URL) and is skipped locally.
-test.skip(!process.env.BASE_URL, 'Runs against a deployed Azure Static Web Apps URL only.');
+test.skip(!process.env.BASE_URL, 'Runs against a deployed Cloudflare Pages URL only.');
 
 // E2E-12
 test('responses carry the security headers', async ({ request }) => {
@@ -16,7 +16,7 @@ test('responses carry the security headers', async ({ request }) => {
   expect(headers['referrer-policy']).toBe('strict-origin-when-cross-origin');
 });
 
-// Azure marks preview environments `X-Robots-Tag: none`. Production must never carry it,
+// Cloudflare marks preview deployments `X-Robots-Tag: noindex`. Production must never carry it,
 // or the live site would vanish from search results.
 test('only previews are hidden from search engines', async ({ request }) => {
   const robots = (await request.get('/')).headers()['x-robots-tag'] ?? '';
