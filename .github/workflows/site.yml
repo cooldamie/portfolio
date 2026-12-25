@@ -105,6 +105,18 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps
+      # A new Pages project or branch can take a minute or two to get its HTTPS certificate.
+      # Testing before then fails with TLS handshake errors rather than real problems.
+      - name: Wait for the deployment to serve
+        run: |
+          for i in $(seq 1 30); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "$BASE_URL/" || true)
+            if [ "$code" = "200" ]; then echo "Ready after about $(( (i - 1) * 10 ))s"; exit 0; fi
+            echo "Not ready yet (HTTP $code), retrying in 10s"
+            sleep 10
+          done
+          echo "::error::$BASE_URL did not return 200 within 5 minutes"
+          exit 1
       - run: npm run test:e2e
       # Cloudflare serves preview deployments with X-Robots-Tag: noindex, so they use a config that
       # skips only the crawlability audit and checks the other SEO audits one by one.
